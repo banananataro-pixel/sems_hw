@@ -1,64 +1,52 @@
-//Taska 2
 #include <iostream>
+#include <cmath>
 #include <iomanip>
-using std::cin;
-using std::cout;
-using std::endl;
-using std::setw;
+#include <vector>
+#include <algorithm>
+#include <windows.h>
+using namespace std;
+void init(vector <double>& times, vector <double>& height, double dt, double g, double v);
 
-double resist(double& s, double& v, double& p, double& Cd, double& L)
-{
-	L = 0.5 * v * v * p * s * Cd;
-	return L;
-}
+int main() {
+	SetConsoleCP(1251);
+	SetConsoleOutputCP(1251);
+	cout << fixed << setprecision(2);
 
-int main()
-{
-	double  s, v, p, Cd, L;
-	cout << "Enter squier (m): ";
-	cin >> s;
-	while (s < 0 or cin.fail())
-	{
-		cin.clear();
-		cin.ignore(1000, '\n');
-		cout << "Error! Enter a valid non-negative number: ";
-		cin >> s;
+	double dt, g, v;
+	dt = 1; g = 9.8; v = 50;
+	vector <double> times; vector <double> height;
+	init(times, height, dt, g, v);
+
+	if (height.empty()) {
+		cout << "Данных нет.";
+		return 0;
 	}
-	cout << "Enter velocity (m/s): ";
-	cin >> v;
-	while (v < 0 or cin.fail())
-	{
-		cin.clear();
-		cin.ignore(1000, '\n');
-		cout << "Error! Enter a valid non-negative number: ";
-		cin >> v;
-	}
+	auto max = max_element(height.begin(), height.end());
+	auto ind_max = distance(height.begin(), max);
 
-	cout << "Enter density (kg/m^3):";
-	cin >> p;
-	while (p < 0 or cin.fail())
-	{
-		cin.clear();
-		cin.ignore(1000, '\n');
-		cout << "Error! Enter a valid non-negative number: ";
-		cin >> p;
-	}
+	cout << "Results: max height = " << *max << "m, time = " << times[ind_max] << " s";
 
-	cout << "Enter resistance coefficient: ";
-	cin >> Cd;
 
-	while (Cd < 0 or cin.fail())
-	{
-		cin.clear();
-		cin.ignore(1000, '\n');
-		cout << "Error! Enter a valid non-negative number: ";
-		cin >> Cd;
-	}
-	resist(s, v, p, Cd, L);
-	cout << "Result L = ";
-	
-	cout << L << "N" << endl;
+
 	return 0;
 }
 
+void init(vector <double>& times, vector <double>& height, double dt, double g, double v)
+{
+	double total_time = 2 * v / g;
+	times.reserve((int)(v * 2 / g / dt)); height.reserve((int)(v * 2 / g / dt));
+	for (double t = 0; t <= total_time; t += dt)
+	{
+		double h = v * t - 0.5 * g * t * t;
 
+		if (h > 0)
+		{
+			times.push_back(t); height.push_back(h);
+		}
+		else
+		{
+			continue;
+		}
+
+	}
+}

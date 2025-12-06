@@ -1,66 +1,78 @@
-п»ї#include <iostream>
+#include <iostream>
 #include <cmath>
 #include <iomanip>
+#include <vector>
+#include <algorithm>
+#include <windows.h>
 using namespace std;
+void init(vector <double>& v, vector <double>& t, double& v0, double& dt, double g, double& t_max);
 
-void init(double& m, double& L, double& D, double& T);
+int main() {
+	SetConsoleCP(1251);
+	SetConsoleOutputCP(1251);
 
-int main()
-{
-	double m, L, D, T, a, ay, g;
-	cout << fixed << setprecision(2);
+	double v0, g,dt, t_max;
 	g = 9.81;
-	init(m, L, D, T);
-	a = (T - D) / m;
-	ay = (L - m * g) / m;
-	cout << "\nYour parametrs:" << endl;
-	cout << "Mass: " << m << " kg; Lift: " << L << " N; Drag: " << D << " N; Thrust: " << T << " N" << endl;
-	cout << "\nResult:" << endl;
-	cout << "Horizontal acceleration: " << a << " m/s^2" << endl;
-	cout << "Vertical acceleration: " << ay << " m/s^2" << endl;
+	vector <double> v, t;
+	init(v, t, v0, dt, g, t_max);
+
+	if (v.empty()) {
+		cout << "Данных нет.";
+		return 0;
+	}
+
+	cout << "\nРезультаты:" << endl;
+	cout << "Время (с)\tСкорость (м/с)" << endl;
+	cout << "-----------------------" << endl;
+	for (size_t i = 0; i < v.size(); i++) {
+		cout << t[i] << "\t\t" << v[i] << endl;
+	}
 	return 0;
 }
 
 
-void init(double& m, double& L, double& D, double& T)
+void init(vector <double>& v, vector <double>& t, double& v0, double& dt, double g, double& t_max)
 {
-	cout << "Enter mass (kg): ";
-	cin >> m;
-	while (m <= 0 or cin.fail())
+	cout << "Введите начальную скорость (м/с): ";
+	cin >> v0;
+	while (v0 <= 0 or cin.fail())
 	{
 		cin.clear();
 		cin.ignore(1000, '\n');
-		cout << "Error! Enter a valid positive number: ";
-		cin >> m;
+		cout << "Ошибка! Введите положительное число: ";
+		cin >> v0;
+	}
+	cout << "Введите шаг по времени (с): ";
+	cin >> dt;
+	while (dt <= 0 or cin.fail())
+	{
+		cin.clear();
+		cin.ignore(1000, '\n');
+		cout << "Ошибка! Введите положительное число: ";
+		cin >> dt;
+	}
+	cout << "Введите время полёта: ";
+	cin >> t_max;
+	while (t_max <= 0 or cin.fail())
+	{
+		cin.clear();
+		cin.ignore(1000, '\n');
+		cout << "Ошибка! Введите положительное число: ";
+		cin >> t_max;
 	}
 
-	cout << "Enter lifting force (N): ";
-	cin >> L;
-	while (L < 0||cin.fail())
-	{
-		cin.clear();
-		cin.ignore(1000, '\n');
-		cout << "Error! Enter a valid non-negative number: ";
-		cin >> L;
-	}
+	int expected_size = (int)(t_max / dt) + 2; // +2 для запаса (начало и конец)
+	v.reserve(expected_size);
+	t.reserve(expected_size);
 
-	cout << "Enter drag (N): ";
-	cin >> D;
-	while (D < 0 || cin.fail())
+	for (double i = 0; i <= t_max; i += dt)
 	{
-		cin.clear();
-		cin.ignore(1000, '\n');
-		cout << "Error! Enter a valid non-negative number: ";
-		cin >> D;
-	}
-
-	cout << "Enter traction (N): ";
-	cin >> T;
-	while (T < 0 || cin.fail())
-	{
-		cin.clear();
-		cin.ignore(1000, '\n');
-		cout << "Error! Enter a valid non-negative number: ";
-		cin >> T;
+		double  v_r = v0 - g * i;
+		if (v_r <= 0)
+		{
+			continue;
+		}
+		v.push_back(v_r);
+		t.push_back(i);
 	}
 }
